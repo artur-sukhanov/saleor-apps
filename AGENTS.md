@@ -4,8 +4,8 @@
 
 **Monorepo Architecture**: This is a Turborepo-managed monorepo containing Saleor Apps built with Next.js, TypeScript, and modern development tooling.
 
-- `/apps/` - Individual Saleor applications (AvaTax, CMS, Klaviyo, Products Feed, Search, Segment, SMTP, Stripe, NP Atobarai)
-- `/packages/` - Shared libraries and utilities (domain, errors, logger, otel, UI components, etc.)
+- `/apps/stripe/` - The Stripe payment app (only app kept in this fork)
+- `/packages/` - Shared libraries and utilities used by the Stripe app (errors, logger, otel, UI components, etc.)
 - `/templates/` - App templates for new development
 - Uses PNPM workspaces with workspace dependencies via `workspace:*`
 
@@ -20,8 +20,8 @@
 
 **Development**:
 
-- `pnpm dev` - Start all apps in development mode
-- `pnpm --filter <app-name> dev` - Start specific app (e.g., `pnpm --filter saleor-app-avatax dev`)
+- `pnpm dev` - Start the Stripe app in development mode
+- `pnpm --filter <app-name> dev` - Start specific app (e.g., `pnpm --filter saleor-app-payment-stripe dev`)
 - `pnpm dev:debug` - Start with debug logging (app-level)
 
 **Building & Type Checking**:
@@ -72,7 +72,7 @@ static ValidationError = BaseError.subclass("ValidationError", {
 });
 ```
 
-**Repository Pattern**: Data access through repository interfaces, typically backed by DynamoDB via `@saleor/dynamo-config-repository`.
+**Repository Pattern**: Data access through repository interfaces, backed by DynamoDB.
 
 **Use Cases**: Webhook handlers delegate to use case classes that contain business logic. Use cases extend `BaseUseCase` for shared config loading patterns.
 
@@ -101,7 +101,7 @@ static ValidationError = BaseError.subclass("ValidationError", {
 
 **Saleor Integration**: Apps receive webhooks at `/api/webhooks/saleor/`, use webhook definitions in `webhooks.ts` for registration
 
-**External APIs**: Payment providers (Stripe, NP Atobarai), tax services (AvaTax), CMS systems, etc. wrapped in domain-specific client classes
+**External APIs**: Payment provider (Stripe) wrapped in domain-specific client classes
 
 **Configuration**: Apps store configuration in DynamoDB, access via repository pattern with app metadata management
 
@@ -120,10 +120,6 @@ static ValidationError = BaseError.subclass("ValidationError", {
 
 ## App-Specific Notes
 
-- **AvaTax**: Tax calculation service with comprehensive E2E testing suite
 - **Stripe**: Payment processing with transaction handling use cases
-- **Search**: Algolia integration with webhook-driven product indexing
-- **SMTP**: Email service with template management
-- **CMS**: Content management system integration with bulk sync capabilities
 
 Run commands from the root directory for global operations, or from individual app directories for app-specific tasks.

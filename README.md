@@ -38,17 +38,9 @@ This repository serves as a starting point in the exploration of Saleor apps.
 
 ### Apps list
 
-In the `apps` folder, you will find the following applications:
+This fork keeps only one application from the upstream `saleor/apps` monorepo:
 
-- [AvaTax](./apps/avatax) - calculates dynamic taxes via AvaTax API.
-- [CMS](./apps/cms) - exports products from Saleor to CMS.
-- [Klaviyo](./apps/klaviyo) - send Saleor events to Klaviyo, where you can notify customers.
-- [Products feed](./apps/products-feed) - generates product feed XML.
-- [Search](./apps/search) - connects Saleor with search engines.
-- [Segment](./apps/segment/) - connects Saleor with Twilio Segment.
-- [SMTP](./apps/smtp) - enables email communication with customers.
 - [Stripe](./apps/stripe/) - connects Saleor with Stripe.
-- [NP Atobarai](./apps/np-atobarai/) - connects Saleor with NP Atobarai (Japanese: NP 後払い).
 
 #### Example apps
 
@@ -115,13 +107,13 @@ You can fork this repository to modify and self-host one of the apps. Keep in mi
 - There are shared dependencies between apps, stored in the `packages/` folder. Even if you need only one app, you still need at least some packages.
 
 You can try two techniques to fork the repository:
-1. You can fork everything and keep everything. When you back-merge changes, unused apps will be updated without any issues. You need to ensure you run scripts from the context of the app you are interested in, e.g., `cd apps/avatax && pnpm dev`. Your tooling should be configured to ignore other apps for better performance.
+1. You can fork everything and keep everything. When you back-merge changes, unused apps will be updated without any issues. You need to ensure you run scripts from the context of the app you are interested in, e.g., `cd apps/stripe && pnpm dev`. Your tooling should be configured to ignore other apps for better performance.
 2. You can fork everything and remove the apps you don't need. It will reduce the number of files in your fork, but you may need to modify some scripts to ensure they work properly (e.g., if some root scripts expect multiple apps, they may fail).
 
 
 ## Deployment
 
-Apps are written in Next.js and are hosted on Vercel by Saleor. Everyone should be able to host an app on Vercel if the app is configured properly. Apps share common code, but some of the functionalities are app-specific. For example, AvaTax and Segment apps require DynamoDB to run. Check each app's "env" files to verify what must be provided to deploy.
+Apps are written in Next.js and are hosted on Vercel by Saleor. Everyone should be able to host an app on Vercel if the app is configured properly. Apps share common code, but some of the functionalities are app-specific. For example, the Stripe app requires DynamoDB to run. Check each app's "env" files to verify what must be provided to deploy.
 
 ### Docker
 

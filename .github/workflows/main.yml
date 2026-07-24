@@ -78,40 +78,12 @@ jobs:
     strategy:
       matrix:
         include:
-          - name: anonymizer
-            path: apps/anonymizer
-          - name: avatax
-            path: apps/avatax
-          - name: cms
-            path: apps/cms
-          - name: klaviyo
-            path: apps/klaviyo
-          - name: onboarding
-            path: apps/onboarding
-          - name: products-feed
-            path: apps/products-feed
-          - name: search
-            path: apps/search
-          - name: segment
-            path: apps/segment
-          - name: smtp
-            path: apps/smtp
           - name: stripe
             path: apps/stripe
-          - name: np-atobarai
-            path: apps/np-atobarai
-          - name: dummy-payment-app
-            path: apps/dummy-payment-app
           - name: app-problems
             path: packages/app-problems
-          - name: domain
-            path: packages/domain
-          - name: dynamo-config-repository
-            path: packages/dynamo-config-repository
           - name: errors
             path: packages/errors
-          - name: handlebars
-            path: packages/handlebars
           - name: logger
             path: packages/logger
           - name: otel
