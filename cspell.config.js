@@ -84,7 +84,8 @@ export default {
     "Neue",
     "Segoe",
     "Undiscounted",
-    "OIDC", "oidc", "CANCELATION", "saleors", "GTIN"
+    "OIDC", "oidc", "CANCELATION", "saleors", "GTIN",
+    "APPSTORE", "openssl", "hostable", "chanel", "transpiles"
   ],
   language: "en-US",
   useGitignore: true,
