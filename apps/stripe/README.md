@@ -10,6 +10,11 @@
   <a href="https://saleor.io/blog/">📰 Blog</a>
 </div>
 
+## Configuration
+
+For an exhaustive reference of environment variables, per-tenant (dashboard-managed) config, build/deploy
+config, and operational scripts, see [`docs/configuration.md`](./docs/configuration.md).
+
 ## Local development setup
 
 ### Prerequisites
