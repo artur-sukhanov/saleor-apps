@@ -7,6 +7,7 @@
 # env vars are required at `docker run` time.
 
 ARG NODE_VERSION=24-alpine
+ARG TURBO_VERSION=2.4.4
 
 # ---- base -------------------------------------------------------------
 FROM node:${NODE_VERSION} AS base
@@ -15,29 +16,26 @@ RUN apk add --no-cache libc6-compat
 RUN corepack enable
 WORKDIR /app
 
+# ---- pruner ---------------------------------------------------------------
+# Computes the minimal manifest + source set for just this app's dependency tree
+# (only the workspace packages saleor-app-payment-stripe actually depends on),
+# so we don't hand-maintain a COPY list as the monorepo's package set changes.
+FROM base AS pruner
+ARG TURBO_VERSION
+COPY . .
+RUN pnpm dlx turbo@${TURBO_VERSION} prune saleor-app-payment-stripe --docker
+
 # ---- deps ---------------------------------------------------------------
-# Only copy workspace manifests first, so this (slow) layer is cached unless a
-# package.json or the lockfile actually changes.
+# `out/json` from the pruner is just manifests (package.json's, pnpm-lock.yaml,
+# pnpm-workspace.yaml, .npmrc) — no source — so this (slow) layer is cached
+# unless a dependency actually changed, regardless of source edits.
 FROM base AS deps
-COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
-COPY apps/stripe/package.json ./apps/stripe/package.json
-COPY packages/app-problems/package.json ./packages/app-problems/package.json
-COPY packages/errors/package.json ./packages/errors/package.json
-COPY packages/eslint-config/package.json ./packages/eslint-config/package.json
-COPY packages/logger/package.json ./packages/logger/package.json
-COPY packages/otel/package.json ./packages/otel/package.json
-COPY packages/react-hook-form-macaw/package.json ./packages/react-hook-form-macaw/package.json
-COPY packages/sentry-utils/package.json ./packages/sentry-utils/package.json
-COPY packages/shared/package.json ./packages/shared/package.json
-COPY packages/trpc/package.json ./packages/trpc/package.json
-COPY packages/typescript-config/package.json ./packages/typescript-config/package.json
-COPY packages/ui/package.json ./packages/ui/package.json
-COPY packages/webhook-utils/package.json ./packages/webhook-utils/package.json
+COPY --from=pruner /app/out/json/ .
 RUN pnpm install --frozen-lockfile
 
 # ---- builder ------------------------------------------------------------
 FROM deps AS builder
-COPY . .
+COPY --from=pruner /app/out/full/ .
 
 # These are only needed to survive Next.js's build-time "collecting page data" step, which
 # loads every route module (executing src/lib/env.ts's top-level validation) even though
