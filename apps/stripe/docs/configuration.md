@@ -101,6 +101,37 @@ endpoint:
 pnpm setup-dynamodb --endpoint-url=http://<your-dynamodb-host>:8000
 ```
 
+#### Production Docker image
+
+[`Dockerfile`](../Dockerfile) is a multi-stage production build — not the same thing as
+[`.devcontainer/stripe`](../../../.devcontainer/stripe), which is dev-only (mounts source as a volume,
+never actually builds/serves the app). Build it from the **monorepo root**, since the build context needs
+to reach `packages/*`:
+
+```bash
+docker build -f apps/stripe/Dockerfile -t saleor-app-stripe .
+```
+
+It uses Next.js `output: "standalone"` ([`next.config.ts`](../next.config.ts)) so the final image only
+ships the `node_modules` files actually needed at runtime, not the whole workspace.
+
+**Build-time placeholders vs. runtime env vars.** The build stage sets throwaway values for `SECRET_KEY`,
+`DYNAMODB_MAIN_TABLE_NAME`, and `AWS_REGION` (as Dockerfile `ARG`s). This isn't because the build needs a
+real database connection — it's because Next's "collecting page data" build step loads every route module
+to inspect its exports, which runs `src/lib/env.ts`'s top-level validation even though nothing is served
+yet. The compiled `server.js` re-reads real `process.env` as a fresh process when the container actually
+starts, so these placeholders never take effect — supply the real values via `docker run -e` /
+`environment:` in compose, same as any other deployment.
+
+The one exception is `NEXT_PUBLIC_SENTRY_DSN`: being a `NEXT_PUBLIC_` variable, Next inlines it into the
+client JS bundle **at build time**. If you want client-side Sentry, pass it as a `--build-arg`, not a
+runtime env var — setting it at `docker run` time has no effect on an already-built image.
+
+See [`docker-compose.prod.yml`](../docker-compose.prod.yml) for a runnable example wiring the image up to
+a self-hosted DynamoDB per [Self-hosting without AWS](#self-hosting-without-aws) above, including a one-off
+init step that creates the table via the AWS CLI (the production image itself has no `pnpm`/dev tooling,
+so `pnpm setup-dynamodb` isn't available inside it — only from a source checkout).
+
 ### Observability
 
 | Variable | Required | Default | Notes |
