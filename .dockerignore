@@ -1,0 +1,39 @@
+# Docker build context is the monorepo root (Dockerfiles need access to packages/*).
+# Keep this in sync with the equivalent entries in .gitignore.
+
+# dependencies
+**/node_modules
+.pnpm-store
+
+# build output
+**/.next
+**/out
+**/build
+**/dist
+**/.turbo
+
+# testing / reports
+**/coverage
+**/playwright-report
+**/test-results
+
+# vcs / editors
+.git
+.github
+.idea
+.vscode
+.cursor
+.devcontainer
+
+# logs / cache
+**/*.log
+**/.eslintcache
+**/.cspellcache
+**/*.tsbuildinfo
+**/.sentryclirc
+
+# env files (local secrets only — *.example files are intentionally kept)
+.env
+.env.*
+!.env.example
+!.env.test.example

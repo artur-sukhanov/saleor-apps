@@ -15,6 +15,12 @@
 For an exhaustive reference of environment variables, per-tenant (dashboard-managed) config, build/deploy
 config, and operational scripts, see [`docs/configuration.md`](./docs/configuration.md).
 
+## Production deployment
+
+For self-hosting, see [`Dockerfile`](./Dockerfile) (production image) and
+[`docker-compose.prod.yml`](./docker-compose.prod.yml) (example self-hosted setup), documented in
+[`docs/configuration.md#production-docker-image`](./docs/configuration.md#production-docker-image).
+
 ## Local development setup
 
 ### Prerequisites
